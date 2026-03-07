@@ -17,13 +17,13 @@ use esp_hal::time::{Duration, Instant};
 
 use esp_hal::gpio::DriveMode;
 use esp_hal::ledc::channel;
+use esp_hal::ledc::channel::ChannelIFace;
 use esp_hal::ledc::timer;
+use esp_hal::ledc::timer::TimerIFace;
 use esp_hal::ledc::LSGlobalClkSource;
+use esp_hal::ledc::Ledc;
 use esp_hal::ledc::LowSpeed;
 use esp_hal::time::Rate;
-use esp_hal::ledc::Ledc;
-use esp_hal::ledc::timer::TimerIFace;
-use esp_hal::ledc::channel::ChannelIFace;
 
 // This creates a default app-descriptor required by the esp-idf bootloader.
 // For more information see: <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description>
@@ -37,10 +37,6 @@ esp_bootloader_esp_idf::esp_app_desc!();
 fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
-
-
-
-    
 
     let mut en_l = Output::new(peripherals.GPIO6, Level::High, OutputConfig::default());
     let mut en_r = Output::new(peripherals.GPIO7, Level::High, OutputConfig::default());
@@ -66,8 +62,6 @@ fn main() -> ! {
         drive_mode: DriveMode::PushPull,
     });
 
-
-
     let mut lstimer1 = ledc.timer::<LowSpeed>(timer::Number::Timer1);
     let _ = lstimer1.configure(timer::config::Config {
         duty: timer::config::Duty::Duty8Bit,
@@ -75,9 +69,7 @@ fn main() -> ! {
         frequency: Rate::from_khz(24),
     });
 
-
     let mut motor_l = Output::new(peripherals.GPIO4, Level::High, OutputConfig::default());
-    
 
     let mut channel1 = ledc.channel(channel::Number::Channel1, motor_l);
     let _ = channel1.configure(channel::config::Config {
@@ -85,7 +77,6 @@ fn main() -> ! {
         duty_pct: 0,
         drive_mode: DriveMode::PushPull,
     });
-
 
     let mut motor_r = Output::new(peripherals.GPIO5, Level::High, OutputConfig::default());
 
@@ -96,7 +87,6 @@ fn main() -> ! {
         drive_mode: DriveMode::PushPull,
     });
 
-
     fn delay_ms(ms: u64) {
         let start = Instant::now();
         while start.elapsed() < Duration::from_millis(ms) {}
@@ -105,7 +95,7 @@ fn main() -> ! {
     loop {
         // Set up a breathing LED: fade from off to on over a second, then
         // from on back off over the next second.  Then loop.
-        
+
         // start_duty_pct: u8,
         // end_duty_pct: u8,
         // duration_ms: u16,
